@@ -6,10 +6,10 @@ import sharp from "sharp";
 const { version } = JSON.parse(await readFile("package.json", "utf8"));
 const manifest = {
   manifest_version: 3,
-  name: "PicLatch - Image Downloader",
+  name: "PicLatch - Image Downloader 0.1.2 zh",
   version,
   description:
-    "Save images with Alt-click. Collect and bulk download original images. Free, open source, no accounts or tracking.",
+    "按住 Alt 键并点击即可保存图片。收集并批量下载原始图片。免费开源，无需账号，不追踪用户。",
   permissions: [
     "activeTab",
     "downloads",
@@ -20,7 +20,7 @@ const manifest = {
   optional_host_permissions: ["http://*/*", "https://*/*"],
   action: {
     default_popup: "popup.html",
-    default_title: "PicLatch - Image Downloader",
+    default_title: "PicLatch - Image Downloader 0.1.2 zh",
   },
   icons: Object.fromEntries(
     [16, 32, 48, 128].map((s) => [s, `icons/icon${s}.png`]),
@@ -36,7 +36,7 @@ for (const size of [16, 32, 48, 128])
 for (const page of ["popup", "onboarding", "collection", "about"])
   await writeFile(
     `${page}.html`,
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>PicLatch - ${page[0].toUpperCase() + page.slice(1)}</title></head><body><div id="app"></div><script type="module" src="/src/ui.ts"></script></body></html>`,
+    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>PicLatch - ${page[0].toUpperCase() + page.slice(1)}</title></head><body><div id="app"></div><script type="module" src="/src/ui.ts"></script></body></html>`,
   );
 await build({
   build: {

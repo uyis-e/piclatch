@@ -50,7 +50,7 @@ async function startDownload(job: Job, folder: string) {
       if (r?.error) throw Error(r.error);
       url = r.url;
     }
-    if (!safeURL(url)) throw Error("Unsupported image source.");
+    if (!safeURL(url)) throw Error("不支持的图片来源。");
     downloadId = await api.downloads.download({
       url,
       filename: filename(url, folder),
@@ -80,7 +80,7 @@ async function startDownload(job: Job, folder: string) {
         void feedback(j);
       } else if (d?.state === "interrupted") {
         j.state = "failed";
-        j.error = d.error || "Download interrupted.";
+        j.error = d.error || "下载中断。";
         void feedback(j);
       }
     }
@@ -110,13 +110,13 @@ async function reconcile() {
     if (j.state === "starting") {
       j.state = "failed";
       j.error =
-        "Download startup was interrupted. Check browser downloads before retrying.";
+        "下载启动中断。重试前请检查浏览器下载记录。";
     }
     if (j.state === "active" && j.downloadId !== undefined) {
       const [d] = await api.downloads.search({ id: j.downloadId });
       if (!d || d.state === "interrupted") {
         j.state = "failed";
-        j.error = d?.error || "Download is no longer available.";
+        j.error = d?.error || "此下载已不可用。";
       } else if (d.state === "complete") {
         j.state = "complete";
         void feedback(j);
@@ -154,7 +154,7 @@ async function activate(tabId: number) {
       .executeScript({ target: { tabId }, files: ["content.js"] })
       .catch(() => {
         throw Error(
-          "This page cannot be accessed. Open a normal website and enable site access.",
+          "无法访问此页面。请打开普通网站并启用网站访问权限。",
         );
       });
   }
@@ -190,10 +190,10 @@ api.runtime.onMessage.addListener((m, sender, reply) => {
   const fromPage = !!sender.tab && /^https?:/.test(sender.url || "");
   if (!internal && !fromPage) return;
   const task = async () => {
-    if (!m || typeof m.type !== "string") throw Error("Invalid request.");
+    if (!m || typeof m.type !== "string") throw Error("无效请求。");
     if (m.type === "preferences") return prefs();
     if (!internal && m.type !== "save")
-      throw Error("Request is restricted to extension pages.");
+      throw Error("此请求仅允许从扩展页面发起。");
     switch (m.type) {
       case "setPreferences": {
         const p = await prefs();
@@ -224,12 +224,12 @@ api.runtime.onMessage.addListener((m, sender, reply) => {
         );
       case "save": {
         if (!Array.isArray(m.images) || m.images.length > 2000)
-          throw Error("Choose up to 2,000 images at a time.");
+          throw Error("每次最多选择 2,000 张图片。");
         const p = await prefs();
         if (p.paused)
-          throw Error("Save mode is paused. Resume it from the toolbar.");
+          throw Error("保存模式已暂停。请在工具栏中恢复。");
         if (fromPage && p.excluded.includes(new URL(sender.url!).hostname))
-          throw Error("Saving is disabled on this site.");
+          throw Error("此网站已停用图片保存。");
         const tabId = fromPage ? sender.tab!.id! : (m.tabId ?? -1);
         const frameId = fromPage ? sender.frameId || 0 : 0;
         const jobs = await getJobs();
@@ -302,7 +302,7 @@ api.runtime.onMessage.addListener((m, sender, reply) => {
         return { ok: true };
       }
       default:
-        throw Error("Unknown request.");
+        throw Error("未知请求。");
     }
   };
   void serial(task).then(reply, (e) => reply({ error: e.message }));
@@ -387,7 +387,7 @@ api.runtime.onInstalled.addListener((details) => {
     await api.contextMenus.removeAll();
     api.contextMenus.create({
       id: "pluck-save",
-      title: "Save image with PicLatch",
+      title: "使用 PicLatch 保存图片",
       contexts: ["image"],
     });
     if (details.reason === "install") {

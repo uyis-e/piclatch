@@ -134,12 +134,12 @@ void (async () => {
       img.style.cssText = "width:44px;height:44px;object-fit:cover";
       const text = document.createElement("span");
       text.textContent = ok
-        ? "Image saved."
-        : error || "Could not save this image.";
+        ? "图片已保存。"
+        : error || "无法保存此图片。";
       box.append(img, text);
       if (!ok) {
         const retry = document.createElement("button");
-        retry.textContent = "Retry";
+        retry.textContent = "重试";
         retry.onclick = () => {
           void api.runtime.sendMessage({ type: "save", images: [item(url)] });
           host.remove();
@@ -198,13 +198,13 @@ void (async () => {
       }
       if (m.type === "prepare") {
         (async () => {
-          if (!safeURL(m.url)) throw Error("Unsupported image source.");
+          if (!safeURL(m.url)) throw Error("不支持的图片来源。");
           if (!m.url.startsWith("blob:")) return { url: m.url };
           const response = await fetch(m.url);
           const blob = await response.blob();
           if (!blob.type.startsWith("image/") || blob.size > 20 * 1024 * 1024)
             throw Error(
-              "This page-bound image is unavailable or exceeds 20 MB.",
+              "此页面中的图片无法读取或超过 20 MB。",
             );
           return {
             url: await new Promise<string>((resolve, reject) => {
@@ -217,7 +217,7 @@ void (async () => {
         })().then(reply, (e) =>
           reply({
             error:
-              "The page-bound image expired or could not be read. " + e.message,
+              "此页面中的图片已失效或无法读取。" + e.message,
           }),
         );
         return true;
